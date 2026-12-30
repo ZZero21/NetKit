@@ -99,3 +99,49 @@ CREATE TABLE IF NOT EXISTS operation_logs (
     result INT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+-- 信息收集与网络工具历史记录
+CREATE TABLE IF NOT EXISTS scan_tasks (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    task_type ENUM('host','port','subdomain','web','nettool') NOT NULL,
+    target VARCHAR(255) NOT NULL,
+    params TEXT NOT NULL,
+    summary VARCHAR(255) NOT NULL,
+    result MEDIUMTEXT NOT NULL,
+    operator VARCHAR(40) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX (task_type, created_at)
+);
+
+-- OpenAI 兼容大模型配置（单行持久化，id 固定为 1）
+CREATE TABLE IF NOT EXISTS ai_config (
+    id INT PRIMARY KEY,
+    base_url VARCHAR(255) NOT NULL DEFAULT '',
+    api_key TEXT NOT NULL,
+    model VARCHAR(120) NOT NULL DEFAULT '',
+    temperature DECIMAL(3,2) NOT NULL DEFAULT 0.30,
+    timeout_sec INT NOT NULL DEFAULT 60,
+    updated_by VARCHAR(40) NOT NULL DEFAULT '',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- AI 报告历史
+CREATE TABLE IF NOT EXISTS ai_reports (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    kind VARCHAR(40) NOT NULL,
+    title VARCHAR(160) NOT NULL,
+    model VARCHAR(120) NOT NULL DEFAULT '',
+    prompt_summary VARCHAR(255) NOT NULL DEFAULT '',
+    content MEDIUMTEXT NOT NULL,
+    operator VARCHAR(40) NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX (kind, created_at)
+);
+
+-- 系统通用键值配置（自动巡检周期、上次巡检结果等）
+CREATE TABLE IF NOT EXISTS system_settings (
+    k VARCHAR(64) PRIMARY KEY,
+    v TEXT NOT NULL,
+    updated_by VARCHAR(40) NOT NULL DEFAULT '',
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);

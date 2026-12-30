@@ -63,7 +63,8 @@ def create_app():
         if request.endpoint in ("logout", "password", "me"):
             return
         if request.method not in ("GET", "HEAD") or request.endpoint not in (
-            "api.assets", "api.details", "api.graph", "api.rooms", "api.stats", "api.report"
+            "api.assets", "api.details", "api.graph", "api.rooms",
+            "api.stats", "api.report", "api.report_markdown", "api.monitor_get"
         ):
             abort(403, "需要管理员权限")
 

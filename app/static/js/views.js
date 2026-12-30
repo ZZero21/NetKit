@@ -32,13 +32,16 @@ function inventory(data){
     const selected=new Set()
     const box=$('results')
     function draw(rows){
-        const headers=['设备名称','资产编号','IP 地址','类型','机房 / 座位','状态','操作']
+        const headers=['设备名称','资产编号','IP 地址','类型','重要程度','机房 / 座位','状态','操作']
         if(admin())headers.unshift('选择')
         return grid(headers,rows.map(d=>{
-            const cells=['<button class="link" onclick="detail('+d.id+')">'+icon(symbol(d))+esc(d.name)+'</button>',esc(d.asset_no),esc(d.ip||'—'),esc(d.kind),esc(d.room+' / '+d.seat),badge(d.status),
+            const impTone=d.importance==='核心'?'bad':d.importance==='重要'?'orange':''
+            const impBadge='<span class="tag '+impTone+'">'+esc(d.importance||'一般')+'</span>'
+            const cells=['<button class="link" onclick="detail('+d.id+')">'+icon(symbol(d))+esc(d.name)+'</button>',esc(d.asset_no),esc(d.ip||'—'),esc(d.kind),impBadge,esc((d.room||'—')+' / '+(d.seat||'—')),badge(d.status),
                 '<button class="link" onclick="detail('+d.id+')">详情</button>']
             if(admin()){
                 cells.unshift('<input aria-label="选择 '+esc(d.id)+'" type="checkbox" value="'+d.id+'" '+(selected.has(d.id)?'checked':'')+'>')
+                if(d.ip)cells[cells.length-1]+=' <button class="link" onclick="probeSingleAsset(this,'+d.id+')">测活</button>'
                 cells[cells.length-1]+=' <button class="link" onclick="go(\'edit\','+d.id+')">编辑</button>'
             }
             return cells
@@ -48,11 +51,14 @@ function inventory(data){
     counter.querySelector('.ops')?.remove()
     pages(box,data,draw)
     if(!admin())return
-    counter.insertAdjacentHTML('beforeend','<div class="ops"><button id="allRows" class="link">选择全部匹配项</button><button id="clearRows" class="link">清空选择</button><button id="exportRows" class="btn">导出所选</button></div>')
+    counter.insertAdjacentHTML('beforeend','<div class="ops"><button id="allRows" class="link">选择全部匹配项</button><button id="clearRows" class="link">清空选择</button><button id="probeRows" class="btn">探测所选</button><button id="exportRows" class="btn">导出所选</button></div>')
     function update(){
         $('exportRows').disabled=!selected.size
         $('exportRows').textContent='导出所选（'+selected.size+'）'
+        $('probeRows').disabled=!selected.size
+        $('probeRows').textContent='探测所选（'+selected.size+'）'
     }
+    $('probeRows').onclick=()=>probeAllLedger($('probeRows'),[...selected],'所选资产')
     box.onchange=e=>{
         const k=Number(e.target.value)
         if(e.target.checked)selected.add(k)
@@ -79,7 +85,15 @@ function inventory(data){
 }
 
 function logsPage(){
-    const labels={login:'用户登录',logout:'退出登录',users:'创建用户',password:'修改密码',convert:'文本转换',diagnostics:'网络体检',import:'批量导入',status:'状态登记',restore:'恢复资产',web:'网页信息登记',dns:'域名登记',services:'服务登记',review:'变更审核',close:'处理告警',signout:'要求重新登录'}
+    const labels={
+        login:'用户登录',logout:'退出登录',users:'创建用户',password:'修改密码',convert:'文本转换',
+        diagnostics:'本机体检',import:'批量导入',status:'状态登记',restore:'恢复资产',web:'网页指纹登记',
+        dns:'域名登记',services:'服务登记',review:'变更审核',close:'处理告警',signout:'要求重新登录',
+        run:'网络工具探测',hosts:'主机存活探测',ledger:'台账巡检/AI',ports:'端口扫描',
+        sync:'同步服务基线',subdomains:'子域名发现',config:'配置更新',models:'获取 AI 模型',
+        test:'测试 AI 连通',discover:'AI 资产发现',fingerprint:'AI 指纹分析',reports:'生成 AI 报告',
+        probe:'自动测活',monitor:'自动巡检配置',recycle:'清理/清空回收站'
+    }
     page.innerHTML=card('操作日志 · 最近 '+logs.length+' 条','<div class="filters"><input id="keyword" placeholder="搜索人员、操作或路径"><select id="outcome"><option value="">全部结果</option><option>成功</option><option>失败</option></select></div><div id="logRows"></div>')
     function filter(){
         const list=logs.map(l=>{
@@ -110,25 +124,31 @@ function signoutUser(btn,id){
         perform(btn,async()=>flash((await api('users/'+id+'/signout',{})).message))
     }
 }
-function floorPlan(name,list){
+function floorPlan(name,list,statusFilter=''){
+    const filtered=statusFilter?list.filter(s=>s.status===statusFilter):list
     const groups={}
-    for(const seat of list){
+    for(const seat of filtered){
         const prefix=seat.seat.match(/^[a-z]+/i)?.[0]
         const zone=prefix?prefix.toUpperCase()+' 区':'设备区'
         if(!groups[zone])groups[zone]=[]
         groups[zone].push(seat)
     }
-    const percent=Math.round(list.filter(d=>d.status==='在线').length*100/list.length)
+    const percent=list.length?Math.round(list.filter(d=>d.status==='在线').length*100/list.length):0
+    const clsMap={'在线':'online','离线':'offline','异常':'abnormal','未知':'unknown'}
     const zones=Object.entries(groups).map(([zone,items])=>'<h3>'+esc(zone)+'</h3><div class="seats">'+items.map(s=>{
         const d=devices.find(a=>a.id===s.id)||{...s,kind:'',name:s.asset_no}
         const title=esc([d.name,d.ip,d.contact].filter(Boolean).join(' · ')).replaceAll('"','&quot;')
-        return '<button title="'+title+'" class="'+(d.status==='在线'?'online':'')+'" onclick="detail('+s.id+')">'+icon(symbol(d))+'<b>'+esc(s.seat||'未分配')+'</b><small>'+esc(d.asset_no)+'</small>'+badge(d.status)+'</button>'
-    }).join('')+'</div>').join('')
-    return '<div class="floor">'+(name.includes('实验室')?'<div class="desk">讲 台</div>':'')+zones+'</div><p class="sub">按座位编号分区 · 布局示意</p><div class="rate" style="--rate:'+percent+'%"><b>'+percent+'% 在线</b></div>'
+        const stCls=clsMap[d.status]||'unknown'
+        return '<button title="'+title+'" class="'+stCls+'" onclick="detail('+s.id+')">'+icon(symbol(d))+'<b>'+esc(s.seat||'未分配')+'</b><small>'+esc(d.asset_no)+'</small>'+badge(d.status)+'</button>'
+    }).join('')+'</div>').join('')||'<p class="empty">当前筛选条件下无设备</p>'
+    return '<div class="floor">'+(name.includes('实验室')?'<div class="desk">讲 台</div>':'')+zones+'</div>'+
+        '<div class="mapkey"><span>在线</span><span class="k-off">离线</span><span class="k-bad">异常</span><span class="k-unk">未知</span></div>'+
+        '<div class="rate" style="--rate:'+percent+'%"><b>'+percent+'% 在线</b></div>'
 }
 
 function graphControls(){
     const tree=page.querySelector('.tree')
+    if(!tree)return
     tree.innerHTML='<div class="branches">'+tree.innerHTML+'</div>'
     tree.insertAdjacentHTML('beforebegin','<div class="ops"><button class="btn" id="less">−</button><button class="btn" id="actual">100%</button><button class="btn" id="more">＋</button></div>')
     const nodes=tree.firstElementChild

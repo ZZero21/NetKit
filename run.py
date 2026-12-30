@@ -55,7 +55,9 @@ if __name__ == "__main__":
         if not os.path.isfile(config.KEY_FILE):
             sys.exit("第一次使用请先配置 .env，运行 python run.py init")
         from app import create_app
+        from app.services import monitor_service
         app = create_app()
+        monitor_service.start_background_monitor(app)
         app.run(host="127.0.0.1", port=5000)
     else:
         sys.exit("用法：python run.py init 或 python run.py")

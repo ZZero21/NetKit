@@ -70,6 +70,11 @@ def add(data):
     if not set(data).issubset(COLUMNS):
         abort(400, "请检查资产字段，设备状态需要单独登记")
     item = values(data)
+    dup = one("SELECT id,deleted_at FROM assets WHERE asset_no=%s", (item[0],))
+    if dup:
+        if dup["deleted_at"] is not None:
+            abort(409, f"资产编号「{item[0]}」仍在回收站中，请前往回收站恢复或彻底删除/清空后再新建")
+        abort(409, f"资产编号「{item[0]}」已存在")
     asset_id = execute("""INSERT INTO assets(asset_no,name,kind,ip,room,seat,importance,contact)
                           VALUES(%s,%s,%s,%s,%s,%s,%s,%s)""", item)
     host.record(asset_id, "未知", "新建资产")
@@ -98,6 +103,39 @@ def restore(asset_id):
         abort(404, "回收站里没有这台设备")
     execute("UPDATE assets SET deleted_at=NULL,status='未知' WHERE id=%s", (asset_id,))
     host.record(asset_id, "未知", "恢复后需要重新确认状态")
+
+
+def _purge_asset_ids(ids):
+    if not ids:
+        return
+    placeholders = ",".join(["%s"] * len(ids))
+    params = tuple(ids)
+    for table in ("services", "web_history", "status_history", "alerts", "dns_changes"):
+        execute(f"DELETE FROM {table} WHERE asset_id IN ({placeholders})", params)
+    execute(
+        f"DELETE FROM assets WHERE id IN ({placeholders}) AND deleted_at IS NOT NULL",
+        params,
+    )
+
+
+def purge(asset_id):
+    row = one(
+        "SELECT id,asset_no FROM assets WHERE id=%s AND deleted_at IS NOT NULL FOR UPDATE",
+        (asset_id,),
+    )
+    if not row:
+        abort(404, "回收站里没有这台设备")
+    _purge_asset_ids([asset_id])
+    return {"id": asset_id, "asset_no": row["asset_no"], "message": "已彻底删除，编号已释放"}
+
+
+def empty_recycle():
+    rows = query("SELECT id FROM assets WHERE deleted_at IS NOT NULL FOR UPDATE")
+    ids = [r["id"] for r in rows]
+    if not ids:
+        return {"purged": 0, "message": "回收站已是空的"}
+    _purge_asset_ids(ids)
+    return {"purged": len(ids), "message": f"已清空回收站，共彻底删除 {len(ids)} 台设备"}
 
 
 def import_csv(raw):
