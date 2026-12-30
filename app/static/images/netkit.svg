@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 240" preserveAspectRatio="xMaxYMid meet">
+<defs>
+<linearGradient id="a" x2=".75" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#aee1ff"/><stop offset=".73" stop-color="#458afa"/><stop offset="1" stop-color="#c8faff"/></linearGradient>
+<linearGradient id="b" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#4d83ed"/><stop offset=".25" stop-color="#92c3ff"/><stop offset=".49" stop-color="#effeff"/><stop offset=".72" stop-color="#82bdff"/><stop offset="1" stop-color="#3978ee"/></linearGradient>
+<linearGradient id="c" x2="1" y2=".35"><stop stop-color="#285ccd"/><stop offset=".5" stop-color="#60a2ff"/><stop offset="1" stop-color="#deffff"/></linearGradient>
+<filter id="blur" x="-60%" width="220%" y="-300%" height="700%"><feGaussianBlur stdDeviation="13"/></filter>
+<radialGradient id="orb" cx=".3" cy=".25" r=".8"><stop stop-color="white"/><stop offset=".6" stop-color="#a2cbff"/><stop offset="1" stop-color="#628fe6"/></radialGradient>
+</defs>
+<g fill="none" stroke="white" opacity=".65" transform="rotate(-18 330 120)"><ellipse cx="330" cy="120" rx="238" ry="81"/><ellipse cx="330" cy="120" rx="268" ry="100" stroke-dasharray="3 6"/><ellipse cx="330" cy="120" rx="197" ry="62"/></g>
+<ellipse cx="343" cy="212" rx="116" ry="11" fill="#367cff" opacity=".42" filter="url(#blur)"/>
+<g stroke="#fff" stroke-width="1.3" stroke-linejoin="round" transform="translate(32 1) skewX(-10)">
+<path d="M243 185V69l45-25v117Z" fill="url(#c)"/><path d="M243 185l21 12 48-27-24-9Z" fill="url(#b)"/><path d="M264 197V82l48-27v115Z" fill="url(#a)" opacity=".82"/>
+<path d="M363 170V68l48-26v105Z" fill="url(#a)"/><path d="M363 68l22 12 47-26-21-12Z" fill="url(#b)"/><path d="M385 193V80l47-26v113Z" fill="url(#a)"/>
+<path d="M243 69l45-25 23 11 121 112-47 26-21-11Z" fill="url(#b)" opacity=".95"/><path d="M243 69l21 12 121 112-21-11Z" fill="url(#c)"/>
+<path d="M264 81l47-26M275 91l47-26M370 178l47-26" fill="none" opacity=".65"/></g>
+<g fill="url(#orb)" stroke="#fff"><circle cx="178" cy="104" r="10"/><circle cx="484" cy="141" r="15"/><circle cx="454" cy="26" r="5"/><circle cx="214" cy="211" r="5"/></g>
+<path d="M142 177Q113 238 353 168T521 58" fill="none" stroke="white" opacity=".85"/></svg>

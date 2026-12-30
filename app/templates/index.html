@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetKit · 网络资产管理</title>
+<link rel="stylesheet" href="/static/css/netkit.css">
+</head>
+<body>
+<section id="entry" hidden>
+  <div class="login card">
+    <div class="welcome"><div class="logo"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#397cf5"/><path fill="#fff" d="M7 26V10l5-2 12 12V9l5-2v18l-5 3-12-12v8Z"/></svg><span>NetKit</span></div>
+      <img src="/static/images/netkit.svg" alt="">
+      <h2>网络资产综合管理系统</h2>
+    </div>
+    <form id="login">
+      <h1>登录 NetKit</h1>
+      <p class="sub">使用你的系统账号进入工作台</p>
+      <label for="username">用户名</label>
+      <input id="username" name="username" required autocomplete="username" maxlength="40" placeholder="请输入用户名">
+      <label for="password">密码</label>
+      <div class="pw">
+        <input id="password" type="password" required autocomplete="current-password" maxlength="128" placeholder="请输入密码">
+        <button type="button" id="show">显示</button>
+      </div>
+      <div id="error" role="alert"></div>
+      <button class="primary" id="submit">登录</button>
+    </form>
+  </div>
+</section>
+<div id="shell" hidden>
+<aside><div class="logo"><svg width="36" height="36" viewBox="0 0 36 36"><rect width="36" height="36" rx="11" fill="#397cf5"/><path fill="#fff" d="M7 26V10l5-2 12 12V9l5-2v18l-5 3-12-12v8Z"/></svg><span>NetKit</span></div><nav id="nav"></nav><div class="space"></div>
+<button class="foot" onclick="openPanel('外观设置')" data-i="gear"><span>外观设置</span></button>
+<button class="account" onclick="go('profile')"><div class="avatar" id="avatar"></div><span id="identity"></span></button>
+<button class="foot" data-i="logout" title="退出登录" onclick="logout()"><span>退出登录</span></button></aside>
+<main><div class="wrap"><header><div class="row">
+<button data-i="menu" aria-label="展开或收起导航" onclick="toggle()"></button><h1>工作台</h1>
+<button id="reload" class="pill">刷新</button></div><div class="row">
+<button class="search" onclick="assets()" data-i="search" aria-label="搜索资产">搜索资产<kbd>Ctrl K</kbd></button>
+<button class="circle" data-i="moon" id="theme" aria-label="切换明暗主题" onclick="themeSwitch()"></button>
+<button id="bell" class="circle" data-i="bell" aria-label="通知" onclick="openPanel('待处理事项')"><i id="light"></i></button></div></header><div id="home">
+<section class="card hero">
+<img class="art" alt="" src="/static/images/netkit.svg"><h2>资产概览</h2><p class="sub" id="date"></p><div class="metrics" id="metrics"></div></section>
+<div class="grid">
+<section class="card"><div class="between"><h2>在线率趋势 </h2><div id="period" class="tabs"></div></div><div class="chart" id="chart"></div></section>
+<section class="card"><div class="between"><h2>资产类型分布</h2>
+<button class="link" onclick="assets()">查看全部</button></div><div class="donutbox"><div class="donut" id="ring"></div><div class="legend" id="legend"></div></div></section>
+<section class="card"><div class="between"><h2>设备列表</h2>
+<button class="link" onclick="assets()">全部设备</button></div><div class="list" id="devices"></div></section>
+<section class="card"><div class="between"><h2 id="eventLabel"></h2>
+<button class="link" id="eventMore">查看详情</button></div><div id="events" class="list"></div></section></div></div><div id="page" hidden></div></div></main>
+
+</div>
+<div id="notice" role="status">正在连接 NetKit…</div>
+<script src="/static/js/ui.js"></script>
+<script src="/static/js/views.js"></script>
+<script src="/static/js/actions.js"></script>
+<script src="/static/js/netkit.js"></script>
+</body></html>
