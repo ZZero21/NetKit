@@ -1,6 +1,6 @@
 import pymysql
 from cryptography.fernet import Fernet, InvalidToken
-from flask import Flask, abort, g, request, session
+from flask import Flask, abort, g, render_template, request, session
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -12,7 +12,7 @@ from app.utils.check import check_password, field
 def create_app():
     from app.routes.api import api
 
-    app = Flask(__name__, static_folder=None)
+    app = Flask(__name__)
     app.register_blueprint(api, url_prefix="/api")
     app.json.ensure_ascii = False
     app.config.update(MAX_CONTENT_LENGTH=2 * 1024 * 1024, SESSION_COOKIE_SAMESITE="Strict",
@@ -24,6 +24,11 @@ def create_app():
 
     @app.get("/")
     def index():
+        return render_template("index.html")
+
+    # 原来的接口清单移到这里，保留调试入口。
+    @app.get("/api/routes")
+    def routes_list():
         routes = []
         for rule in app.url_map.iter_rules():
             methods = sorted(rule.methods - {"HEAD", "OPTIONS"})
@@ -32,7 +37,7 @@ def create_app():
 
     @app.before_request
     def check_login():
-        if request.endpoint in (None, "index") or request.method == "OPTIONS":
+        if request.endpoint in (None, "index", "static", "routes_list") or request.method == "OPTIONS":
             return
         g.data = {}
         if request.method not in ("GET", "HEAD"):

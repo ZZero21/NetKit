@@ -1,8 +1,8 @@
 import json
 
-from flask import Blueprint, g, request
+from flask import Blueprint, abort, g, request
 
-from app.models.db import query
+from app.models.db import execute, one, query
 from app.services import asset_service as asset
 from app.services import crypto_service, domain_service, fingerprint_service, host_service
 from app.services import network_service, port_service, statistics_service
@@ -145,3 +145,18 @@ def report():
 @api.get("/logs")
 def logs():
     return query("SELECT * FROM operation_logs ORDER BY id DESC LIMIT 200")
+
+
+# 普通用户没有这两个接口的访问权限。
+@api.get("/users")
+def user_list():
+    return query("SELECT id,username,role FROM users ORDER BY id")
+
+
+@api.post("/users/<int:user_id>/signout")
+def signout(user_id):
+    row = one("SELECT role FROM users WHERE id=%s FOR UPDATE", (user_id,))
+    if not row or row["role"] != "user":
+        abort(400, "只能操作普通账号")
+    execute("UPDATE users SET login_version=login_version+1 WHERE id=%s", (user_id,))
+    return {"message": "该账号下次请求时需要重新登录"}
